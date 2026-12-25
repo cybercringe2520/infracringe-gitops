@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: infracringe
+resources:
+  - namespace.yaml
+  - db-externalsecret.yaml
+  - api-migrate-job.yaml
+  - api-deployment.yaml
+  - api-service.yaml
+images:
+  - name: api
+    newName: 621422877430.dkr.ecr.eu-north-1.amazonaws.com/infracringe/api
+    newTag: 818b347f0c7f5a0f81f83af4bb3fa15762e827b2
