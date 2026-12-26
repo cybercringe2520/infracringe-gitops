@@ -1,0 +1,45 @@
+# ExternalDNS: creates api.infracringe.dev in Route 53 from the HTTPRoute hostname,
+# pointing at the ALB address in the Gateway status. policy: sync also deletes it again.
+# AWS access through EKS Pod Identity, write access limited to the project zone.
+# Wave 1: needs the Gateway API CRDs (wave 0) for its gateway-httproute source.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: external-dns
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  source:
+    repoURL: https://kubernetes-sigs.github.io/external-dns/
+    chart: external-dns
+    targetRevision: 1.24.0
+    helm:
+      releaseName: external-dns
+      valuesObject:
+        provider:
+          name: aws
+        sources:
+          - gateway-httproute
+        policy: sync # create, update and delete; upsert-only would leave records behind
+        registry: txt # TXT ownership records: only touch records this instance created
+        txtOwnerId: infracringe
+        domainFilters:
+          - infracringe.dev
+        interval: 1m
+        env:
+          - name: AWS_DEFAULT_REGION
+            value: eu-north-1
+        extraArgs:
+          - --aws-zone-type=public
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: external-dns
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

@@ -1,0 +1,53 @@
+# AWS Load Balancer Controller: turns a Gateway into an ALB.
+# AWS access through EKS Pod Identity (role and association in infracringe-infra/platform/ingress.tf).
+# Wave 1: after the Gateway API CRDs; the app's Gateway (wave 2) needs it running.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aws-load-balancer-controller
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  source:
+    repoURL: https://aws.github.io/eks-charts
+    chart: aws-load-balancer-controller
+    targetRevision: 3.6.3 # since v3.0.0 the chart version equals the controller version
+    helm:
+      releaseName: aws-load-balancer-controller
+      valuesObject:
+        clusterName: infracringe
+        region: eu-north-1
+        # The VPC ID changes on every make up, so find it by tag instead of hardcoding it
+        vpcTags:
+          Name: infracringe-vpc
+        serviceAccount:
+          name: aws-load-balancer-controller
+        # Only Gateways are used; do not mutate every Service in the cluster
+        enableServiceMutatorWebhook: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  # The chart generates a new self-signed webhook certificate on every render;
+  # without this ArgoCD shows the app OutOfSync forever and selfHeal keeps rotating it.
+  ignoreDifferences:
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      jqPathExpressions:
+        - .webhooks[]?.clientConfig.caBundle
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      jqPathExpressions:
+        - .webhooks[]?.clientConfig.caBundle
+    - kind: Secret
+      name: aws-load-balancer-tls
+      jsonPointers:
+        - /data
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true

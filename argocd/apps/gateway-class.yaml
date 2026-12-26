@@ -1,0 +1,30 @@
+# Cluster-wide GatewayClass for ALBs (platform/gateway). Kept out of apps/infracringe
+# because that Kustomization sets a namespace and GatewayClass is cluster-scoped.
+# Wave 2: after the LBC (wave 1) that serves this class.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gateway-class
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/cybercringe2520/infracringe-gitops.git
+    targetRevision: main
+    path: platform/gateway
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

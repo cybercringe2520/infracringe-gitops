@@ -1,0 +1,24 @@
+# Standard Gateway API CRDs (GatewayClass, Gateway, HTTPRoute, ...), pinned.
+# LBC 3.6.3 is built for Gateway API v1.6; its chart ships only the AWS-specific CRDs.
+# Wave 0: the LBC (wave 1) and the app's Gateway (wave 2) need these CRDs.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gateway-api-crds
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/kubernetes-sigs/gateway-api.git
+    targetRevision: v1.6.3
+    path: config/crd # kustomization.yaml there lists the standard channel only
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true # CRDs are too large for client-side apply annotations
