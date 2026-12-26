@@ -1,10 +1,13 @@
 # The app itself: apps/infracringe is a Kustomize folder
-# (namespace, ExternalSecret, migration Job, API Deployment, Service).
+# (namespace, ExternalSecret, migration hook, API Deployment, Service).
+# Wave 2: after the ClusterSecretStore is Healthy.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: infracringe
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
 spec:
   project: default
   source:
