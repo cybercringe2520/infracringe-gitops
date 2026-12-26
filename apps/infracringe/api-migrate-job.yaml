@@ -4,9 +4,14 @@ metadata:
   name: api-migrate
   labels:
     app.kubernetes.io/name: api-migrate
+  annotations:
+    # Run as part of every sync, after the secret (wave -1), before the API (wave 1)
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "0"
+    # Delete the old Job before creating a new one, and delete it once it succeeds
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
 spec:
   backoffLimit: 3
-  ttlSecondsAfterFinished: 3600
   template:
     metadata:
       labels:

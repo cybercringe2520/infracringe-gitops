@@ -4,6 +4,8 @@ metadata:
   name: api
   labels:
     app.kubernetes.io/name: api
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   replicas: 2
   revisionHistoryLimit: 3
