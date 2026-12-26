@@ -1,0 +1,8 @@
+# Minimal ArgoCD for a small spot cluster: no SSO, no notifications,
+# no ApplicationSet controller. Fewer pods, less memory.
+dex:
+  enabled: false
+notifications:
+  enabled: false
+applicationSet:
+  enabled: false
