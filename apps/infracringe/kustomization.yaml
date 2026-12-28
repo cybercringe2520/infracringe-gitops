@@ -11,4 +11,4 @@ resources:
 images:
   - name: api
     newName: 621422877430.dkr.ecr.eu-north-1.amazonaws.com/infracringe/api
-    newTag: 818b347f0c7f5a0f81f83af4bb3fa15762e827b2
+    newTag: 239db50e8912b49a7984b8b4a663b65423f7bc2c
